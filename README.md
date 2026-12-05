@@ -6,8 +6,9 @@
  14:52:08  05/12/2026
 ```
 
-Windows 11 shows the time in the taskbar but hides the date on a single-row taskbar. ClockIt puts
-it back, *live* — not a static stamp, but the real date next to the ticking clock, updating by itself.
+Windows 11 drops the date from the system-tray clock when you use the **small taskbar** (the full-size
+taskbar still shows it) — the small clock has room for the time only. ClockIt puts the date back,
+*live* — not a static stamp, but the real date next to the ticking clock, updating by itself.
 
 It works by injecting a tiny DLL into your own `explorer.exe` and hooking the one call the clock uses
 to format the time (`GetTimeFormatEx`), appending the date to the result. No registry hacks, no
