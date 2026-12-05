@@ -1,6 +1,6 @@
 # Build outputs (produced by build.ps1 - never commit binaries; attach them to a Release instead)
-clockwise.dll
-clockwise.exe
+clockit.dll
+clockit.exe
 *.obj
 *.lib
 *.exp

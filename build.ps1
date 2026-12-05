@@ -1,17 +1,17 @@
-# build.ps1 - build ClockWise: clockwise.dll (the hook) + clockwise.exe (the control tool), x64.
+# build.ps1 - build ClockIt: clockit.dll (the hook) + clockit.exe (the control tool), x64.
 #
 # Prefers MSVC (cl); if that isn't installed it falls back to clang-cl from LLVM. Either way it uses
 # the MSVC CRT, so the clang-cl path still needs the VC++ Build Tools installed (for the CRT headers).
 #
-# clockwise.exe is linked as a GUI app (/SUBSYSTEM:WINDOWS) so running it never flashes a console.
+# clockit.exe is linked as a GUI app (/SUBSYSTEM:WINDOWS) so running it never flashes a console.
 
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 function have($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }
 
-# --- clockwise.dll can't be overwritten while it's injected in explorer; unload it first ---
-if (Test-Path .\clockwise.exe) {
-    try { Start-Process -FilePath .\clockwise.exe -ArgumentList '-u' -Wait -ErrorAction Stop | Out-Null } catch {}
+# --- clockit.dll can't be overwritten while it's injected in explorer; unload it first ---
+if (Test-Path .\clockit.exe) {
+    try { Start-Process -FilePath .\clockit.exe -ArgumentList '-u' -Wait -ErrorAction Stop | Out-Null } catch {}
     Start-Sleep -Milliseconds 500
 }
 
@@ -37,10 +37,10 @@ else {
 
 if ($usedMsvc) {
     Write-Host "Building with MSVC (cl)..."
-    cl /nologo /O2 /MT /LD clockwise.cpp /Fe:clockwise.dll /link user32.lib
-    if ($LASTEXITCODE) { throw "clockwise.dll build failed ($LASTEXITCODE)." }
-    cl /nologo /O2 /MT injector.cpp /Fe:clockwise.exe /link user32.lib /SUBSYSTEM:WINDOWS
-    if ($LASTEXITCODE) { throw "clockwise.exe build failed ($LASTEXITCODE)." }
+    cl /nologo /O2 /MT /LD clockit.cpp /Fe:clockit.dll /link user32.lib
+    if ($LASTEXITCODE) { throw "clockit.dll build failed ($LASTEXITCODE)." }
+    cl /nologo /O2 /MT injector.cpp /Fe:clockit.exe /link user32.lib /SUBSYSTEM:WINDOWS
+    if ($LASTEXITCODE) { throw "clockit.exe build failed ($LASTEXITCODE)." }
 }
 else {
     $clang = Get-Command clang-cl -ErrorAction SilentlyContinue
@@ -51,16 +51,16 @@ else {
     $clang = if ($clang -is [string]) { $clang } else { $clang.Source }
     Write-Host "Building with clang-cl..."
     $common = @('/nologo', '/O2', '/MT', '-fuse-ld=lld')
-    & $clang @common /LD clockwise.cpp /Fe:clockwise.dll /link user32.lib
-    if ($LASTEXITCODE) { throw "clockwise.dll build failed ($LASTEXITCODE)." }
-    & $clang @common injector.cpp /Fe:clockwise.exe /link user32.lib /SUBSYSTEM:WINDOWS
-    if ($LASTEXITCODE) { throw "clockwise.exe build failed ($LASTEXITCODE)." }
+    & $clang @common /LD clockit.cpp /Fe:clockit.dll /link user32.lib
+    if ($LASTEXITCODE) { throw "clockit.dll build failed ($LASTEXITCODE)." }
+    & $clang @common injector.cpp /Fe:clockit.exe /link user32.lib /SUBSYSTEM:WINDOWS
+    if ($LASTEXITCODE) { throw "clockit.exe build failed ($LASTEXITCODE)." }
 }
 
 Remove-Item *.obj, *.lib, *.exp -ErrorAction SilentlyContinue
 
 Write-Host ""
-Write-Host "Built clockwise.dll + clockwise.exe. Next:"
-Write-Host "  .\clockwise.exe -v       put the date on the clock (with a pop-up)"
+Write-Host "Built clockit.dll + clockit.exe. Next:"
+Write-Host "  .\clockit.exe -v       put the date on the clock (with a pop-up)"
 Write-Host "  .\install.ps1            install autostart (logon + on shell restart)"
 Write-Host "  .\sign.ps1               Authenticode-sign the binaries (optional)"

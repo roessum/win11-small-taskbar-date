@@ -1,4 +1,4 @@
-# ClockWise
+# ClockIt
 
 **The date, right on your Windows 11 taskbar clock — live.**
 
@@ -6,7 +6,7 @@
  14:52:08  05/12/2026
 ```
 
-Windows 11 shows the time in the taskbar but hides the date on a single-row taskbar. ClockWise puts
+Windows 11 shows the time in the taskbar but hides the date on a single-row taskbar. ClockIt puts
 it back, *live* — not a static stamp, but the real date next to the ticking clock, updating by itself.
 
 It works by injecting a tiny DLL into your own `explorer.exe` and hooking the one call the clock uses
@@ -44,8 +44,8 @@ Running the prebuilt binaries needs none of the above.
 ## Quick start
 
 ```powershell
-.\build.ps1          # produces clockwise.dll + clockwise.exe
-.\clockwise.exe -v   # put the date on the clock now (with a confirmation pop-up)
+.\build.ps1          # produces clockit.dll + clockit.exe
+.\clockit.exe -v   # put the date on the clock now (with a confirmation pop-up)
 .\install.ps1        # install autostart so it’s there on every logon / shell restart
 ```
 
@@ -57,16 +57,16 @@ That’s it. To take it all away again:
 
 ---
 
-## The command-line tool (`clockwise.exe`)
+## The command-line tool (`clockit.exe`)
 
 A silent GUI app — no window unless you ask for one.
 
 | Command | What it does |
 |---|---|
-| `clockwise.exe` | Inject, or re-hook if already loaded. Silent. |
-| `clockwise.exe -v` | Same, and show the result in a pop-up (which waits for you). |
-| `clockwise.exe -u` | Unload the hook (add `-v` for a pop-up). |
-| `clockwise.exe -?` / `-h` | Show usage. |
+| `clockit.exe` | Inject, or re-hook if already loaded. Silent. |
+| `clockit.exe -v` | Same, and show the result in a pop-up (which waits for you). |
+| `clockit.exe -u` | Unload the hook (add `-v` for a pop-up). |
+| `clockit.exe -?` / `-h` | Show usage. |
 
 The DLL is always loaded from next to the exe, so it works from any folder.
 
@@ -124,13 +124,13 @@ Certification Authorities** and **Trusted Publishers** (double-click the `.cer`,
 
 The tests confirm the binaries build, the exe is windowless, inject/re-hook/unload behave and are
 idempotent, and — by reading explorer’s memory — that the clock module’s `GetTimeFormatEx` import
-actually routes through `clockwise.dll`. They touch the real shell, so run them interactively.
+actually routes through `clockit.dll`. They touch the real shell, so run them interactively.
 
 ---
 
 ## Change the format
 
-Edit `DATE_PICTURE` near the top of [`clockwise.cpp`](clockwise.cpp) and rebuild:
+Edit `DATE_PICTURE` near the top of [`clockit.cpp`](clockit.cpp) and rebuild:
 
 ```cpp
 #define DATE_PICTURE L" dd'/'MM'/'yyyy"   // -> "14:52:08 05/12/2026"
@@ -142,7 +142,7 @@ The leading space separates it from the time; `'/'` forces a literal slash regar
 
 ## How it works
 
-1. `clockwise.exe` finds the `explorer.exe` that owns the taskbar and loads `clockwise.dll` into it
+1. `clockit.exe` finds the `explorer.exe` that owns the taskbar and loads `clockit.dll` into it
    with a classic `CreateRemoteThread(LoadLibraryW)` injection.
 2. On attach, the DLL walks every loaded module’s import tables (normal **and** delay-load) and
    rewrites each `GetTimeFormatEx` IAT slot to point at its own hook.
@@ -167,8 +167,8 @@ run.
 
 | File | Purpose |
 |---|---|
-| `clockwise.cpp` | The injected DLL — the IAT hook + self-healing worker. |
-| `injector.cpp` | The `clockwise.exe` control tool. |
+| `clockit.cpp` | The injected DLL — the IAT hook + self-healing worker. |
+| `injector.cpp` | The `clockit.exe` control tool. |
 | `build.ps1` | Build both (MSVC, or clang-cl fallback). |
 | `install.ps1` | Toggle autostart (logon + shell-restart triggers). |
 | `sign.ps1` | Authenticode-sign the binaries. |

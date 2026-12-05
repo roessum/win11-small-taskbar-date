@@ -1,12 +1,12 @@
-# sign.ps1 - Authenticode-sign clockwise.dll + clockwise.exe with your code-signing certificate.
+# sign.ps1 - Authenticode-sign clockit.dll + clockit.exe with your code-signing certificate.
 #
 # A rebuild (.\build.ps1) overwrites the binaries and drops any signature, so run this afterwards.
-# clockwise.dll can't be signed while it's injected in explorer, so this unloads it first and
+# clockit.dll can't be signed while it's injected in explorer, so this unloads it first and
 # re-injects the freshly signed copy at the end.
 #
 #   .\sign.ps1                 -> sign with the default cert (subject matches CN=roessum.com), timestamped
 #   .\sign.ps1 -Thumbprint ..  -> sign with a specific cert in Cert:\CurrentUser\My
-#   .\sign.ps1 -NoReinject     -> don't re-inject clockwise.dll after signing
+#   .\sign.ps1 -NoReinject     -> don't re-inject clockit.dll after signing
 
 param(
     [string]$Thumbprint,
@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
-$targets = @('clockwise.dll', 'clockwise.exe')
+$targets = @('clockit.dll', 'clockit.exe')
 foreach ($t in $targets) { if (-not (Test-Path $t)) { throw "$t not found - run .\build.ps1 first." } }
 
 # --- Locate signtool.exe from the Windows SDK ---
@@ -37,10 +37,10 @@ if (-not $Thumbprint) {
 }
 Write-Host "Signing with cert $Thumbprint"
 
-# --- clockwise.dll is locked while injected: unload it so it can be overwritten ---
+# --- clockit.dll is locked while injected: unload it so it can be overwritten ---
 $reinject = $false
-if (-not $NoReinject -and (Test-Path .\clockwise.exe)) {
-    Start-Process -FilePath .\clockwise.exe -ArgumentList '-u' -Wait | Out-Null
+if (-not $NoReinject -and (Test-Path .\clockit.exe)) {
+    Start-Process -FilePath .\clockit.exe -ArgumentList '-u' -Wait | Out-Null
     Start-Sleep -Seconds 1
     $reinject = $true
 }
@@ -49,8 +49,8 @@ if (-not $NoReinject -and (Test-Path .\clockwise.exe)) {
 & $signtool sign /sha1 $Thumbprint /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $targets
 if ($LASTEXITCODE) { throw "signtool failed ($LASTEXITCODE)." }
 
-# --- Put the freshly signed clockwise.dll back into explorer ---
-if ($reinject) { Start-Process -FilePath .\clockwise.exe -Wait | Out-Null }
+# --- Put the freshly signed clockit.dll back into explorer ---
+if ($reinject) { Start-Process -FilePath .\clockit.exe -Wait | Out-Null }
 
 Write-Host ""
 Write-Host "Signatures:"

@@ -1,4 +1,4 @@
-# tests.ps1 - smoke tests for ClockWise. Builds (optionally), then exercises inject / re-hook /
+# tests.ps1 - smoke tests for ClockIt. Builds (optionally), then exercises inject / re-hook /
 # unload against the live shell explorer and verifies the hook actually lands on the taskbar clock.
 #
 #   .\tests.ps1            -> run the tests against the current binaries
@@ -12,8 +12,8 @@ param([switch]$Build, [switch]$Keep)
 
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$exe = Join-Path $PSScriptRoot 'clockwise.exe'
-$dllName = 'clockwise.dll'
+$exe = Join-Path $PSScriptRoot 'clockit.exe'
+$dllName = 'clockit.dll'
 
 $script:pass = 0; $script:fail = 0
 function Check($name, [bool]$ok, $detail = '') {
@@ -151,7 +151,7 @@ function Get-HookedState($spid) {
 }
 
 # --- run -------------------------------------------------------------------
-Write-Host "ClockWise tests"
+Write-Host "ClockIt tests"
 Write-Host "==============="
 
 if ($Build) {
@@ -161,12 +161,12 @@ if ($Build) {
 }
 
 Write-Host "`n[artifacts]"
-Check "clockwise.dll exists" (Test-Path (Join-Path $PSScriptRoot $dllName))
-Check "clockwise.exe exists" (Test-Path $exe)
+Check "clockit.dll exists" (Test-Path (Join-Path $PSScriptRoot $dllName))
+Check "clockit.exe exists" (Test-Path $exe)
 $peBytes = [IO.File]::ReadAllBytes($exe)
 $peOff = [BitConverter]::ToInt32($peBytes, 0x3C)
 $subsys = [BitConverter]::ToUInt16($peBytes, $peOff + 24 + 68)
-Check "clockwise.exe is a GUI app (no console window)" ($subsys -eq 2) "(subsystem=$subsys)"
+Check "clockit.exe is a GUI app (no console window)" ($subsys -eq 2) "(subsystem=$subsys)"
 
 $spid = Get-ShellPid
 Check "shell explorer found" ($spid -gt 0) "(pid=$spid)"
@@ -178,7 +178,7 @@ Check "clean slate (not loaded)" (-not (Test-Loaded $spid))
 
 $code = Invoke-CW0; Start-Sleep -Milliseconds 800
 Check "inject exit 0" ($code -eq 0) "(exit=$code)"
-Check "clockwise.dll loaded in shell" (Test-Loaded $spid)
+Check "clockit.dll loaded in shell" (Test-Loaded $spid)
 
 $code = Invoke-CW0
 Check "re-run is idempotent (exit 0, still loaded)" ($code -eq 0 -and (Test-Loaded $spid)) "(exit=$code)"
@@ -187,12 +187,12 @@ Write-Host "`n[hook landed on the clock]"
 $hooked = Get-HookedState $spid
 if ($hooked -lt 0) { Warn "could not open explorer for memory read (skipped)" }
 elseif ($hooked -eq 0) { Warn "DLL loaded but no hooked GetTimeFormatEx slot found - the hook may not have taken on this Windows build" }
-else { Check "a clock module's GetTimeFormatEx routes through clockwise.dll" $true }
+else { Check "a clock module's GetTimeFormatEx routes through clockit.dll" $true }
 
 Write-Host "`n[unload]"
 $code = Invoke-CW @('-u'); Start-Sleep -Milliseconds 500
 Check "unload exit 0" ($code -eq 0) "(exit=$code)"
-Check "clockwise.dll gone from shell" (-not (Test-Loaded $spid))
+Check "clockit.dll gone from shell" (-not (Test-Loaded $spid))
 $code = Invoke-CW @('-u')
 Check "unload again is harmless (exit 0)" ($code -eq 0) "(exit=$code)"
 

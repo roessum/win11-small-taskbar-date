@@ -1,4 +1,4 @@
-// clockwise.dll - the ClockWise hook, injected into explorer.exe to append the date to the
+// clockit.dll - the ClockIt hook, injected into explorer.exe to append the date to the
 // taskbar clock live.
 // Technique: IAT hook of GetTimeFormatEx across all loaded modules. No inline patching, no disassembler.
 // Change DATE_PICTURE if you want a different format.
@@ -6,10 +6,10 @@
 // Self-healing: a worker thread re-scans the loaded modules every few seconds, so modules that
 // explorer loads (or reloads) after injection - e.g. when the taskbar is rebuilt after sleep,
 // a display change or a settings change - get hooked too. Without this the hook was silently
-// lost, and re-running clockwise.exe did nothing because LoadLibrary on an already-loaded DLL
+// lost, and re-running clockit.exe did nothing because LoadLibrary on an already-loaded DLL
 // does not run DllMain again.
 //
-// Exports (called by clockwise.exe through CreateRemoteThread):
+// Exports (called by clockit.exe through CreateRemoteThread):
 //   Rehook   - scan + patch right now, force a clock redraw. Returns the number of new patches.
 //   Shutdown - stop the worker; it restores the IAT and drops its own reference to the DLL.
 //
