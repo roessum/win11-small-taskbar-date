@@ -1,4 +1,4 @@
-# ClockIt
+# DateIt
 
 **The date, right on your Windows 11 taskbar clock — live.**
 
@@ -7,7 +7,7 @@
 ```
 
 Windows 11 drops the date from the system-tray clock when you use the **small taskbar** (the full-size
-taskbar still shows it) — the small clock has room for the time only. ClockIt puts the date back,
+taskbar still shows it) — the small clock has room for the time only. DateIt puts the date back,
 *live* — not a static stamp, but the real date next to the ticking clock, updating by itself.
 
 It works by injecting a tiny DLL into your own `explorer.exe` and hooking the one call the clock uses
@@ -45,8 +45,8 @@ Running the prebuilt binaries needs none of the above.
 ## Quick start
 
 ```powershell
-.\build.ps1          # produces clockit.dll + clockit.exe
-.\clockit.exe -v   # put the date on the clock now (with a confirmation pop-up)
+.\build.ps1          # produces dateit.dll + dateit.exe
+.\dateit.exe -v   # put the date on the clock now (with a confirmation pop-up)
 .\install.ps1        # install autostart so it’s there on every logon / shell restart
 ```
 
@@ -58,16 +58,16 @@ That’s it. To take it all away again:
 
 ---
 
-## The command-line tool (`clockit.exe`)
+## The command-line tool (`dateit.exe`)
 
 A silent GUI app — no window unless you ask for one.
 
 | Command | What it does |
 |---|---|
-| `clockit.exe` | Inject, or re-hook if already loaded. Silent. |
-| `clockit.exe -v` | Same, and show the result in a pop-up (which waits for you). |
-| `clockit.exe -u` | Unload the hook (add `-v` for a pop-up). |
-| `clockit.exe -?` / `-h` | Show usage. |
+| `dateit.exe` | Inject, or re-hook if already loaded. Silent. |
+| `dateit.exe -v` | Same, and show the result in a pop-up (which waits for you). |
+| `dateit.exe -u` | Unload the hook (add `-v` for a pop-up). |
+| `dateit.exe -?` / `-h` | Show usage. |
 
 The DLL is always loaded from next to the exe, so it works from any folder.
 
@@ -111,8 +111,11 @@ your own, or pass `-Thumbprint`. Signatures are RFC-3161 **timestamped**, so the
 the certificate expires.
 
 A self-signed signature shows as *not trusted* until the certificate is in the machine’s trust
-stores. To trust it on this machine (needs admin), import `roessum-codesign.cer` into **Trusted Root
-Certification Authorities** and **Trusted Publishers** (double-click the `.cer`, or via PowerShell).
+stores. To trust it on a machine (needs admin), export your signing cert’s **public** half to a
+`.cer` (`Export-Certificate`) and import it into **Trusted Root Certification Authorities** and
+**Trusted Publishers** (double-click the `.cer`, or via `Import-Certificate`). The public `.cer` is
+safe to hand out — it never contains the private key — so attach it to a signed Release if you want
+others to verify your builds.
 
 ---
 
@@ -125,13 +128,13 @@ Certification Authorities** and **Trusted Publishers** (double-click the `.cer`,
 
 The tests confirm the binaries build, the exe is windowless, inject/re-hook/unload behave and are
 idempotent, and — by reading explorer’s memory — that the clock module’s `GetTimeFormatEx` import
-actually routes through `clockit.dll`. They touch the real shell, so run them interactively.
+actually routes through `dateit.dll`. They touch the real shell, so run them interactively.
 
 ---
 
 ## Change the format
 
-Edit `DATE_PICTURE` near the top of [`clockit.cpp`](clockit.cpp) and rebuild:
+Edit `DATE_PICTURE` near the top of [`dateit.cpp`](dateit.cpp) and rebuild:
 
 ```cpp
 #define DATE_PICTURE L" dd'/'MM'/'yyyy"   // -> "14:52:08 05/12/2026"
@@ -143,7 +146,7 @@ The leading space separates it from the time; `'/'` forces a literal slash regar
 
 ## How it works
 
-1. `clockit.exe` finds the `explorer.exe` that owns the taskbar and loads `clockit.dll` into it
+1. `dateit.exe` finds the `explorer.exe` that owns the taskbar and loads `dateit.dll` into it
    with a classic `CreateRemoteThread(LoadLibraryW)` injection.
 2. On attach, the DLL walks every loaded module’s import tables (normal **and** delay-load) and
    rewrites each `GetTimeFormatEx` IAT slot to point at its own hook.
@@ -168,13 +171,12 @@ run.
 
 | File | Purpose |
 |---|---|
-| `clockit.cpp` | The injected DLL — the IAT hook + self-healing worker. |
-| `injector.cpp` | The `clockit.exe` control tool. |
+| `dateit.cpp` | The injected DLL — the IAT hook + self-healing worker. |
+| `injector.cpp` | The `dateit.exe` control tool. |
 | `build.ps1` | Build both (MSVC, or clang-cl fallback). |
 | `install.ps1` | Toggle autostart (logon + shell-restart triggers). |
 | `sign.ps1` | Authenticode-sign the binaries. |
 | `tests.ps1` | Smoke tests against the live shell. |
-| `roessum-codesign.cer` | Public half of the signing certificate (for trusting signatures). |
 
 Built binaries are git-ignored; publish them on a GitHub Release.
 

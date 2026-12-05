@@ -1,6 +1,6 @@
 # Build outputs (produced by build.ps1 - never commit binaries; attach them to a Release instead)
-clockit.dll
-clockit.exe
+dateit.dll
+dateit.exe
 *.obj
 *.lib
 *.exp
@@ -11,3 +11,6 @@ clockit.exe
 *.user
 Thumbs.db
 desktop.ini
+
+# Personal code-signing public cert - not part of the source (attach to a Release if needed)
+roessum-codesign.cer

@@ -1,11 +1,11 @@
-# install.ps1 - toggle ClockIt autostart (self-detecting: install if absent, uninstall if present).
+# install.ps1 - toggle DateIt autostart (self-detecting: install if absent, uninstall if present).
 #
 # The hook lives only in the running explorer, so it must be re-applied whenever the shell (re)starts.
-# This registers one scheduled task with TWO triggers that run clockit.exe (silently, no window):
+# This registers one scheduled task with TWO triggers that run dateit.exe (silently, no window):
 #   - at logon (+15s), so the date is there every time you sign in
 #   - on Windows event Winlogon/1002 "the shell stopped unexpectedly" (+5s), so it comes straight
 #     back if explorer crashes or is restarted mid-session
-# (Taskbar rebuilds that don't restart explorer are handled by clockit.dll's own self-healing.)
+# (Taskbar rebuilds that don't restart explorer are handled by dateit.dll's own self-healing.)
 #
 #   .\install.ps1              -> toggle (install if not installed, uninstall if installed)
 #   .\install.ps1 -Install     -> force install
@@ -17,9 +17,9 @@
 param([switch]$Install, [switch]$Uninstall, [switch]$Elevated, [switch]$Silent)
 
 $ErrorActionPreference = 'Stop'
-$taskName = 'ClockIt'
+$taskName = 'DateIt'
 $dir      = $PSScriptRoot
-$exe      = Join-Path $dir 'clockit.exe'
+$exe      = Join-Path $dir 'dateit.exe'
 
 function Say($m) { if (-not $Silent) { Write-Host $m } }
 function Test-Installed { [bool](Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) }
@@ -31,7 +31,7 @@ if     ($Uninstall) { $action = 'uninstall' }
 elseif ($Install)   { $action = 'install' }
 else                { $action = if ($installed) { 'uninstall' } else { 'install' } }
 
-Say ("ClockIt autostart is currently: {0}" -f $(if ($installed) { 'INSTALLED' } else { 'not installed' }))
+Say ("DateIt autostart is currently: {0}" -f $(if ($installed) { 'INSTALLED' } else { 'not installed' }))
 Say ("-> {0}`n" -f $action.ToUpper())
 
 # =====================  UNINSTALL  =====================
@@ -48,14 +48,14 @@ if ($action -eq 'uninstall') {
             exit 1
         }
     }
-    Say "ClockIt autostart removed and the hook unloaded."
+    Say "DateIt autostart removed and the hook unloaded."
     return
 }
 
 # =====================  INSTALL  =====================
-if (-not (Test-Path $exe)) { throw "clockit.exe not found in $dir - run .\build.ps1 first." }
+if (-not (Test-Path $exe)) { throw "dateit.exe not found in $dir - run .\build.ps1 first." }
 
-# Action: run clockit.exe (GUI, silent). It finds clockit.dll next to itself.
+# Action: run dateit.exe (GUI, silent). It finds dateit.dll next to itself.
 $taskAction = New-ScheduledTaskAction -Execute $exe -WorkingDirectory $dir
 
 # Trigger 1: at logon for this user, delayed so the shell/clock is fully up.
@@ -93,7 +93,7 @@ catch {
 # Apply it right now too, so the date shows without waiting for the next logon.
 Start-Process -FilePath $exe -Wait | Out-Null
 
-Say "ClockIt autostart installed (task '$taskName'):"
+Say "DateIt autostart installed (task '$taskName'):"
 Say "  runs : $exe"
 Say "  when : at logon (+15s) and on shell restart (Winlogon 1002, +5s)"
 Say "  level: $runLevel"

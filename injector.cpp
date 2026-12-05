@@ -1,13 +1,13 @@
-// clockit.exe - the ClockIt control tool. Injects clockit.dll into the shell explorer so the
+// dateit.exe - the DateIt control tool. Injects dateit.dll into the shell explorer so the
 // taskbar clock shows the date, and can re-hook or unload it again.
 //
 // GUI subsystem: launching it shows NO console window. It is silent by default (that is what the
 // scheduled task runs); pass -v to get the result in a pop-up, which also pauses so you can read it.
 //
-//   clockit.exe          inject, or re-hook if already loaded   (silent, no window)
-//   clockit.exe -v       same, and show the result in a pop-up
-//   clockit.exe -u       unload the hook                        (-u -v for a pop-up)
-//   clockit.exe -? | -h  show usage in a pop-up
+//   dateit.exe          inject, or re-hook if already loaded   (silent, no window)
+//   dateit.exe -v       same, and show the result in a pop-up
+//   dateit.exe -u       unload the hook                        (-u -v for a pop-up)
+//   dateit.exe -? | -h  show usage in a pop-up
 //
 // The DLL is looked up next to this exe, so it works from any working directory (logon task,
 // event-triggered task, double-click, terminal). Exit code: 0 = ok, 1 = error.
@@ -15,8 +15,8 @@
 #include <windows.h>
 #include <tlhelp32.h>
 
-static const wchar_t* DLL_NAME = L"clockit.dll";
-static const wchar_t* APP_NAME = L"ClockIt";
+static const wchar_t* DLL_NAME = L"dateit.dll";
+static const wchar_t* APP_NAME = L"DateIt";
 
 static bool g_verbose = false;
 
@@ -55,7 +55,7 @@ static HMODULE remoteModule(DWORD pid, const wchar_t* name) {
     return r;
 }
 
-// Offset of an export inside clockit.dll, found by mapping the file without running DllMain.
+// Offset of an export inside dateit.dll, found by mapping the file without running DllMain.
 static SIZE_T exportRva(const wchar_t* dll, const char* fn) {
     HMODULE m = LoadLibraryExW(dll, nullptr, DONT_RESOLVE_DLL_REFERENCES);
     if (!m) return 0;
@@ -79,7 +79,7 @@ static DWORD runRemote(HANDLE p, void* fn, void* arg) {
 // ---- the actual work ------------------------------------------------------
 static int run(bool unload) {
     wchar_t dll[MAX_PATH];
-    // Resolve clockit.dll next to this exe.
+    // Resolve dateit.dll next to this exe.
     DWORD n = GetModuleFileNameW(nullptr, dll, MAX_PATH);
     if (n == 0 || n >= MAX_PATH) { err(L"Could not determine my own path."); return 1; }
     wchar_t* slash = nullptr;
@@ -90,7 +90,7 @@ static int run(bool unload) {
     lstrcatW(dll, DLL_NAME);
 
     if (GetFileAttributesW(dll) == INVALID_FILE_ATTRIBUTES) {
-        err(L"clockit.dll was not found next to clockit.exe. Run build.ps1 first."); return 1;
+        err(L"dateit.dll was not found next to dateit.exe. Run build.ps1 first."); return 1;
     }
 
     DWORD pid = shellPid();
@@ -122,7 +122,7 @@ static int run(bool unload) {
         // Already loaded: LoadLibrary again would only bump the refcount without re-running DllMain,
         // so call the DLL's Rehook export to re-apply the hook to any freshly loaded modules.
         SIZE_T rva = exportRva(dll, "Rehook");
-        if (!rva) { CloseHandle(p); err(L"An old build is loaded (no Rehook). Run clockit.exe -u first."); return 1; }
+        if (!rva) { CloseHandle(p); err(L"An old build is loaded (no Rehook). Run dateit.exe -u first."); return 1; }
         DWORD got = runRemote(p, reinterpret_cast<BYTE*>(rm) + rva, nullptr);
         CloseHandle(p);
         if (got == static_cast<DWORD>(-1)) { err(L"Re-hook failed."); return 1; }
@@ -152,11 +152,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int) {
     g_verbose = hasFlag(cmd, L'v');
 
     if (hasFlag(cmd, L'?') || hasFlag(cmd, L'h')) {
-        popup(L"ClockIt - date on the Windows 11 taskbar clock.\n\n"
-              L"clockit.exe        inject / re-hook (silent)\n"
-              L"clockit.exe -v     same, with a pop-up result\n"
-              L"clockit.exe -u     unload the hook\n"
-              L"clockit.exe -? -h  this help",
+        popup(L"DateIt - date on the Windows 11 taskbar clock.\n\n"
+              L"dateit.exe        inject / re-hook (silent)\n"
+              L"dateit.exe -v     same, with a pop-up result\n"
+              L"dateit.exe -u     unload the hook\n"
+              L"dateit.exe -? -h  this help",
               MB_ICONINFORMATION);
         return 0;
     }
