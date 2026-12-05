@@ -69,7 +69,7 @@ $shellRestart.Enabled = $true
 $shellRestart.Delay = 'PT5S'
 $shellRestart.Subscription =
     "<QueryList><Query Id='0' Path='Application'>" +
-    "<Select Path='Application'>*[System[Provider[@Name='Winlogon'] and (EventID=1002)]]</Select>" +
+    "<Select Path='Application'>*[System[(Provider[@Name='Microsoft-Windows-Winlogon'] or Provider[@EventSourceName='Winlogon']) and (EventID=1002)]]</Select>" +
     "</Query></QueryList>"
 
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
