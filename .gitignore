@@ -1,0 +1,13 @@
+# Build outputs (produced by build.ps1 - never commit binaries; attach them to a Release instead)
+clockwise.dll
+clockwise.exe
+*.obj
+*.lib
+*.exp
+*.pdb
+
+# Editor / OS noise
+.vs/
+*.user
+Thumbs.db
+desktop.ini
